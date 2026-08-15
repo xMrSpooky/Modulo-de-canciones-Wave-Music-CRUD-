@@ -1,0 +1,56 @@
+{% extends 'musica/base.html' %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Canciones</h2>
+    <a href="{% url 'musica:crear' %}" class="btn btn-success">+ Nueva canción</a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Título</th><th>Artista</th><th>Álbum</th><th>Género</th>
+            <th>Duración</th><th>Formato</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cancion in canciones %}
+        <tr>
+            <td>{{ cancion.titulo }}</td>
+            <td>{{ cancion.artista.nombre }}</td>
+            <td>{{ cancion.album.titulo }}</td>
+            <td>{{ cancion.genero.nombre|default:"—" }}</td>
+            <td>{{ cancion.duracion_segundos }} s</td>
+            <td>{{ cancion.get_formato_display }}</td>
+            <td class="text-end">
+                <a href="{% url 'musica:editar' cancion.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                <form method="post" action="{% url 'musica:eliminar' cancion.pk %}" class="d-inline"
+                      onsubmit="return confirm('¿Eliminar la canción {{ cancion.titulo }}? Esta acción no se puede deshacer.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted">No hay canciones registradas.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if canciones.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if canciones.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ canciones.previous_page_number }}">« Anterior</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">« Anterior</span></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">Página {{ canciones.number }} de {{ canciones.paginator.num_pages }}</span></li>
+        {% if canciones.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ canciones.next_page_number }}">Siguiente »</a></li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Siguiente »</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
